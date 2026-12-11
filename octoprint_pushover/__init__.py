@@ -771,6 +771,7 @@ class PushoverPlugin(
 
 __plugin_name__ = "Pushover"
 __author__ = "Thijs Bekke <thijsbekke@gmail.com>"
+__maintainer__ = "Tushar Gaurav <tushar.gaurav416@gmail.com>"
 __license__ = "GNU Affero General Public License http://www.gnu.org/licenses/agpl.html"
 __copyright__ = "Released under terms of the AGPLv3 License"
 __plugin_pythoncompat__ = ">=3,<4"

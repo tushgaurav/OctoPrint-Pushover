@@ -10,6 +10,7 @@ version = "0.4.0"
 description = "Pushes notifications about finished print jobs trough Pushover."
 authors = [
     { name = "Thijs Bekke", email = "thijsbekke@gmail.com" },
+    { name = "Tushar Gaurav", email = "tushar.gaurav416@gmail.com" },
 ]
 requires-python = ">=3.8,<4"
 dependencies = [
@@ -23,7 +24,8 @@ dynamic = [
 pushover = "octoprint_pushover"
 
 [project.urls]
-Homepage = "https://github.com/thijsbekke/OctoPrint-Pushover"
+Homepage = "https://github.com/tushgaurav/OctoPrint-Pushover"
+Issues = "https://github.com/tushgaurav/OctoPrint-Pushover/issues"
 
 [project.optional-dependencies]
 develop = [

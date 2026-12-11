@@ -5,7 +5,7 @@ This project is a Pushover plugin for OctoPrint, I wanted to receive notificatio
 
 Install it trought the bundled [Plugin manager](http://docs.octoprint.org/en/master/bundledplugins/pluginmanager.html) or manually by using this url
 ```
-https://github.com/thijsbekke/OctoPrint-Pushover/archive/master.zip
+https://github.com/tushgaurav/OctoPrint-Pushover/archive/master.zip
 ```
 ## Configuration
 
@@ -34,7 +34,7 @@ This plugin supports the following features
 - Error Event
 - Limit to specific devices 
 
-This plugin will also append an url to your OctoPrint instance with the notification. If you are missing a feature you can create an [issue](https://github.com/thijsbekke/OctoPrint-Pushover/issues) or you are welcome to contributing by creating a pull request. 
+This plugin will also append an url to your OctoPrint instance with the notification. If you are missing a feature you can create an [issue](https://github.com/tushgaurav/OctoPrint-Pushover/issues) or you are welcome to contributing by creating a pull request. 
 
 
 ### Priority
