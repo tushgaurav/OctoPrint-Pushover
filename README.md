@@ -81,8 +81,8 @@ G1 X108.789 Y104.770 E4.20140
 
 
 
-### Support my efforts
+## Credits & Maintenance
 
-This is a fun project for me, and I do my best to support those that have issues with this plugin. If you want you can return the favor and leave me a tip trough [paypal](https://paypal.me/thijsbekke) ! 
+OctoPrint-Pushover was originally created by **[Thijs Bekke](https://github.com/thijsbekke)** (@thijsbekke). Thanks, Thijs, for building this plugin and keeping it going for the OctoPrint community.
 
-[![paypal](https://www.paypalobjects.com/webstatic/mktg/logo/pp_cc_mark_37x23.jpg)](https://paypal.me/thijsbekke)
+It is now actively maintained by **[me](https://github.com/tushgaurav)** (@tushgaurav), See [OctoPrint/plugins.octoprint.org#1520](https://github.com/OctoPrint/plugins.octoprint.org/issues/1520) for background.
