@@ -15,6 +15,8 @@ from octoprint.util import RepeatedTimer
 from PIL import Image
 from requests.exceptions import HTTPError
 
+from .layers import LayerCounter
+
 
 class PushoverPlugin(
     octoprint.plugin.AssetPlugin,
@@ -31,7 +33,9 @@ class PushoverPlugin(
     start_time = None
     last_minute = 0
     last_progress = 0
-    first_layer = False
+    layer_counter = LayerCounter()
+    # The number of layers to print before the ZChange notification is sent, set when a print starts
+    first_layers = 0
     timer = None
     bed_sent = False
     e1_sent = False
@@ -298,6 +302,15 @@ class PushoverPlugin(
                 self.last_minute = mss
                 self.check_schedule()
 
+        if gcode:
+            self.layer_counter.sent(gcode, cmd)
+            if (
+                self.layer_counter.counting
+                and self.layer_counter.layers > self.first_layers
+            ):
+                self.layer_counter.stop()
+                self.first_layers_done()
+
         if gcode and gcode == "M600":
             self.on_event("FilamentChange", None)
 
@@ -316,6 +329,7 @@ class PushoverPlugin(
         :return:
         """
         self.printing = False
+        self.layer_counter.stop()
         self.last_minute = 0
         self.last_progress = 0
         self.start_time = None
@@ -336,6 +350,7 @@ class PushoverPlugin(
         :return:
         """
         self.printing = False
+        self.layer_counter.stop()
         if "name" in payload:
             file = os.path.basename(payload["name"])
         return self._settings.get(["events", "PrintFailed", "message"]).format(
@@ -390,8 +405,15 @@ class PushoverPlugin(
         self.m70_cmd = ""
         self.bed_sent = False
         self.e1_sent = False
-        self.first_layer = True
         self.restart_timer()
+
+        if self.has_own_token() and self._settings.get(
+            ["events", "ZChange", "priority"]
+        ):
+            self.first_layers = self.get_first_layers()
+            self.layer_counter.start()
+        else:
+            self.layer_counter.stop()
 
         if not self.has_own_token():
             return
@@ -400,26 +422,52 @@ class PushoverPlugin(
 
     def ZChange(self, payload):
         """
-        ZChange event which send a notification, this does not work when printing from sd
+        OctoPrint fires ZChange on every move to a new height, Z hops and purge lines included, so it can't tell
+        when a layer is done. The layers are counted from the G-code sent instead, see sent_gcode. This
+        handler stays so the event does not get the default message, which would be sent on every Z change.
         :param payload:
         :return:
         """
+        return None
 
+    def get_first_layers(self):
+        """
+        The number of layers to print before the ZChange notification, at least one
+        :return:
+        """
+        try:
+            return max(1, int(self._settings.get(["events", "ZChange", "layers"])))
+        except (TypeError, ValueError):
+            return self.get_settings_defaults()["events"]["ZChange"]["layers"]
+
+    def first_layers_done(self):
+        """
+        Send the ZChange notification once the first layers are printed. This does not work when printing from
+        SD, as the G-code is not sent by OctoPrint then. It is sent from a thread of its own, since it runs while
+        G-code is sent to the printer, which would otherwise wait for Pushover to answer.
+        :return:
+        """
         if not self.has_own_token():
             return
 
-        if not self.printing:
+        priority = self._settings.get(["events", "ZChange", "priority"])
+        if not priority:
             return
 
-        if not self.first_layer:
-            return
-
-        # It is not actually the first layer, it was not my plan too create a lot of code for this feature
-        if payload["new"] < 2 or payload["old"] is None:
-            return
-
-        self.first_layer = False
-        return self._settings.get(["events", "ZChange", "message"]).format(**locals())
+        layers = self.first_layers
+        self._logger.info(
+            "Layer %d is done, layer %d started at Z%s. Sending a notification"
+            % (layers, self.layer_counter.layers, self.layer_counter.layer_z)
+        )
+        message = self._settings.get(["events", "ZChange", "message"]).format(
+            layers=layers
+        )
+        thread = threading.Thread(
+            target=self.event_message,
+            args=({"message": message, "priority": priority},),
+        )
+        thread.daemon = True
+        thread.start()
 
     def Startup(self, payload):
         """
@@ -700,16 +748,18 @@ class PushoverPlugin(
                     priority=0,
                 ),
                 ZChange=dict(
-                    name="After first couple of layer",
-                    help="Send a notification when the 'first' couple of layers is done.",
+                    name="After the first layers",
+                    help="Send a notification once this many layers are printed. A purge line printed before "
+                    "the first layer is not counted as a layer. Does not work when printing from SD.",
                     message="".join(
                         [
-                            "First couple of layers are done ",
+                            "Layer {layers} is done ",
                             self.get_emoji("four_leaf_clover"),
                         ]
                     ),
                     priority=0,
                     token_required=True,
+                    layers=2,
                 ),
                 Alert=dict(
                     name="Alert Event (M300)",
