@@ -23,7 +23,7 @@ This plugin supports the following features
 - Include a capture of your camera with your notifications
 - Temperature reached
 - Print done
-- After first couple of layer
+- After the first layers (you choose how many, a purge line is not counted)
 - Print Failed
 - Print Started
 - Printer is Waiting
